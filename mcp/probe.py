@@ -33,6 +33,14 @@ def main():
     issuers=data.get("authorization_servers",[])
     require(bool(issuers),"Authorization issuer advertised")
     issuer=urllib.parse.urlsplit(issuers[0])
+    print("Public authorization issuer host:", issuer.hostname, flush=True)
+    failures=[]
+    for path in ["/runtime/context?project=demo","/runtime/tasks/T-1"]:
+        for token in [None,"dhub_"+"x"*43]:
+            status,_,_=send(path,token=token)
+            label=path.split("?")[0]+(" invalid token" if token else " anonymous")+" rejected"
+            print(label+": "+("PASS" if status in (401,403) else "FAIL (HTTP "+str(status)+")"),flush=True)
+            if status not in (401,403): failures.append(label)
     require(issuer.scheme=="https" and issuer.netloc=="symbrel.com","Issuer uses trusted HTTPS origin")
     discovery="/.well-known/oauth-authorization-server"+issuer.path.rstrip("/")
     status,_,raw=send(discovery)
@@ -41,8 +49,5 @@ def main():
     require("S256" in auth.get("code_challenge_methods_supported",[]),"OAuth PKCE S256 advertised")
     require("authorization_code" in auth.get("grant_types_supported",[]),"Authorization-code grant advertised")
     require(bool(auth.get("registration_endpoint")),"Dynamic client registration advertised")
-    for path in ["/runtime/context?project=demo","/runtime/tasks/T-1"]:
-        for token in [None,"dhub_"+"x"*43]:
-            status,_,_=send(path,token=token)
-            require(status in (401,403),path.split("?")[0]+(" invalid token" if token else " anonymous")+" rejected")
+    require(not failures,"Runtime denied all unauthenticated/invalid-token attempts")
 if __name__=="__main__": main()

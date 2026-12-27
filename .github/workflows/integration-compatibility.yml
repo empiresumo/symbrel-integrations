@@ -70,7 +70,7 @@ jobs:
         run: |
           echo "Nameservers:"
           dig +short NS symbrel.com
-          if dig +short TXT symbrel.com | grep -qi 'mcp-registry-auth'; then
+          if dig +short TXT symbrel.com | grep -qi 'v=MCPv1'; then
             echo "MCP registry DNS proof present"
           else
             echo "MCP registry DNS proof not found"
