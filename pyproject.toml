@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "symbrel-integrations"
+version = "0.1.0"
+description = "Scoped company decision context and task freshness for agent workflows"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["symbrel_integrations*"]
+
+[project.optional-dependencies]
+langgraph = ["langgraph>=1,<2"]
+crewai = ["crewai>=1,<2"]

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.symbrel/decisions",
+  "title": "Symbrel",
+  "description": "Like GitHub for decisions. Keep your Agents and Humans updated on all company decisions.",
+  "version": "0.1.0",
+  "remotes": [{"type":"streamable-http","url":"https://symbrel.com/mcp"}]
+}

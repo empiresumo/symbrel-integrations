@@ -1,0 +1,1 @@
+{"name":"symbrel-integrations","owner":{"name":"Symbrel"},"plugins":[{"name":"symbrel","source":"./claude-code","description":"Read current company decisions in Symbrel before relevant work."}]}

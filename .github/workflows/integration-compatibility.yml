@@ -1,0 +1,79 @@
+name: Integration compatibility
+on:
+  push:
+    branches: ['main', 'integrations/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frameworks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [langgraph, crewai]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ".[${{ matrix.provider }}]"
+      - name: Require actual provider import
+        run: python -c "import ${{ matrix.provider }}"
+      - name: Run real framework smoke test
+        run: PYTHONPATH=tests python -m unittest -v test_frameworks.IntegrationTests.test_${{ matrix.provider }}
+      - run: python -m unittest discover -s tests -v
+  claude:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @anthropic-ai/claude-code@2.1.352
+      - run: claude --version
+      - run: claude plugin validate claude-code
+      - run: claude plugin validate .
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install jsonschema
+      - name: Validate registry schema
+        run: |
+          python - <<'PY'
+          import json, urllib.request, jsonschema
+          with open('mcp/server.json') as f: data=json.load(f)
+          with urllib.request.urlopen(data['$schema'], timeout=20) as r: schema=json.load(r)
+          jsonschema.validate(data, schema)
+          print('Registry JSON schema validated')
+          PY
+  production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python mcp/probe.py
+      - name: Registry domain verification preflight (public DNS only)
+        if: always()
+        run: |
+          echo "Nameservers:"
+          dig +short NS symbrel.com
+          if dig +short TXT symbrel.com | grep -qi 'mcp-registry-auth'; then
+            echo "MCP registry DNS proof present"
+          else
+            echo "MCP registry DNS proof not found"
+          fi
+          echo "HTTP proof endpoint status:"
+          curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}\n' https://symbrel.com/.well-known/mcp-registry-auth
