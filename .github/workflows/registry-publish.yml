@@ -1,0 +1,60 @@
+name: MCP Registry controlled publishing
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish after successful domain verification (otherwise verify only)'
+        type: boolean
+        default: false
+      security_review_complete:
+        description: 'Owner confirms live authorization, privacy, security and compatibility checks'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency: mcp-registry-publish
+jobs:
+  verify-and-publish:
+    if: github.ref == 'refs/heads/main'
+    environment: mcp-registry-publish
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require successful compatibility checks of this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-compatibility.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq '.total_count' | grep -Eq '^[1-9][0-9]*$'
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+      - name: Download verified registry publisher
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION"
+          curl -fsSL "$base_url/$archive" -o "$archive"
+          curl -fsSL "$base_url/$archive.sigstore.json" -o "$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm "$archive" "$archive.sigstore.json"
+      - name: Verify namespace ownership
+        working-directory: mcp
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$MCP_PRIVATE_KEY" || { echo "Owner must configure protected environment secret"; exit 1; }
+          ../mcp-publisher login dns --domain symbrel.com --private-key "$MCP_PRIVATE_KEY"
+      - name: Publish verified server metadata
+        if: inputs.publish && inputs.security_review_complete
+        working-directory: mcp
+        run: ../mcp-publisher publish
+      - name: Remove temporary publisher login
+        if: always()
+        run: |
+          rm -f mcp/.mcpregistry* .mcpregistry*
