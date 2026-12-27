@@ -20,3 +20,9 @@ Python 3.10+; core runtime has no third-party dependency. Test with `python -m u
 
 ## Verification
 CI runs the actual LangGraph and CrewAI frameworks, Claude Code package validation, registry schema validation, and anonymous production security checks. A successful framework smoke test uses synthetic context and does not establish a real user's authorization. To verify a dedicated, already-authorized runtime connection locally, install the matching extra and run `python examples/live_verify.py langgraph` or `python examples/live_verify.py crewai`. Use a private environment, never a public CI secret or shared log. The verifier emits only revision and count.
+
+## Python package and live verification
+
+See [release and private verification instructions](examples/release-checklist.md). Public PyPI distribution is not yet verified. The CLI `symbrel-verify` checks context retrieval and the current-task gate with dedicated scoped credentials. It does not execute external actions or expose decision contents.
+
+Official MCP Registry listing: [com.symbrel/decisions v0.1.0](https://registry.modelcontextprotocol.io/v0.1/servers/com.symbrel%2Fdecisions/versions/0.1.0). Registry publication does not certify individual provider authorization.
