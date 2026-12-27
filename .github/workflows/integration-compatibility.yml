@@ -70,10 +70,18 @@ jobs:
         run: |
           echo "Nameservers:"
           dig +short NS symbrel.com
-          if dig +short TXT symbrel.com | grep -qi 'v=MCPv1'; then
-            echo "MCP registry DNS proof present"
+          expected='v=MCPv1; k=ed25519; p=YCfGdL1WnsjL5XSLSs1HqIfRfut2gKkgcmxji1fKpUo='
+          if dig +short TXT symbrel.com | grep -Fq "$expected"; then
+            echo "Exact MCP registry DNS public key verified via recursive DNS"
           else
-            echo "MCP registry DNS proof not found"
+            echo "Exact MCP registry DNS public key not yet visible via recursive DNS"
           fi
+          for ns in $(dig +short NS symbrel.com); do
+            if dig +short @"$ns" TXT symbrel.com | grep -Fq "$expected"; then
+              echo "$ns: exact public key verified"
+            else
+              echo "$ns: exact public key not visible"
+            fi
+          done
           echo "HTTP proof endpoint status:"
           curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}\n' https://symbrel.com/.well-known/mcp-registry-auth
