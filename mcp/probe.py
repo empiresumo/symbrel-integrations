@@ -1,12 +1,14 @@
 """Public, read-only production checks. No credentials or response bodies are printed."""
 import json,re,urllib.error,urllib.request,urllib.parse
 ORIGIN="https://symbrel.com"
+# Public OAuth issuer is advertised in resource metadata; project ownership was verified.
+ISSUER_HOST="vububuejonvrirolwiop.supabase.co"
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
 opener=urllib.request.build_opener(NoRedirect())
-def send(path, method="GET", body=None, token=None):
+def send(path, method="GET", body=None, token=None, *, discovery=False):
     url=urllib.parse.urljoin(ORIGIN,path)
-    if urllib.parse.urlsplit(url).netloc!="symbrel.com" or not url.startswith("https://"):
+    if urllib.parse.urlsplit(url).netloc not in ({"symbrel.com",ISSUER_HOST} if discovery else {"symbrel.com"}) or not url.startswith("https://"):
         raise AssertionError("Unexpected origin in discovery")
     headers={"Accept":"application/json, text/event-stream"}
     if body is not None: headers["Content-Type"]="application/json"
@@ -41,11 +43,18 @@ def main():
             label=path.split("?")[0]+(" invalid token" if token else " anonymous")+" rejected"
             print(label+": "+("PASS" if status in (401,403) else "FAIL (HTTP "+str(status)+")"),flush=True)
             if status not in (401,403): failures.append(label)
-    require(issuer.scheme=="https" and issuer.netloc=="symbrel.com","Issuer uses trusted HTTPS origin")
-    discovery="/.well-known/oauth-authorization-server"+issuer.path.rstrip("/")
-    status,_,raw=send(discovery)
-    require(status==200,"Authorization server metadata available")
-    auth=json.loads(raw)
+    require(issuer.scheme=="https" and issuer.netloc in ("symbrel.com",ISSUER_HOST),"Issuer uses verified HTTPS origin")
+    host="https://"+issuer.netloc
+    paths=["/.well-known/oauth-authorization-server"+issuer.path.rstrip("/"),issuer.path.rstrip("/")+"/.well-known/oauth-authorization-server",issuer.path.rstrip("/")+"/.well-known/openid-configuration"]
+    auth=None
+    for path in dict.fromkeys(paths):
+        status,_,raw=send(host+path,discovery=True)
+        if status==200:
+            candidate=json.loads(raw)
+            if candidate.get("issuer")==issuers[0]:
+                auth=candidate
+                break
+    require(auth is not None,"Authorization server metadata available and issuer matches")
     require("S256" in auth.get("code_challenge_methods_supported",[]),"OAuth PKCE S256 advertised")
     require("authorization_code" in auth.get("grant_types_supported",[]),"Authorization-code grant advertised")
     require(bool(auth.get("registration_endpoint")),"Dynamic client registration advertised")
