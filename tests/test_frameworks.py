@@ -4,6 +4,7 @@ import unittest
 from typing import TypedDict
 from symbrel_integrations import context_node, freshness_node, crew_context_tool, crew_guarded_tool
 from test_runtime import client, snapshot, task
+from symbrel_integrations.verify import verify
 
 class IntegrationTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("langgraph"), "install the langgraph extra")
@@ -20,6 +21,7 @@ class IntegrationTests(unittest.TestCase):
         graph.add_edge("context","freshness")
         graph.add_edge("freshness",END)
         self.assertEqual(graph.compile().invoke({})["symbrel_revision"],3)
+        self.assertEqual(verify("langgraph", client(snapshot(),snapshot(),task()), "T-1"),(3,1))
     @unittest.skipUnless(importlib.util.find_spec("crewai"), "install the crewai extra")
     def test_crewai(self):
         def preview(invoice_id: str) -> str:
@@ -28,3 +30,4 @@ class IntegrationTests(unittest.TestCase):
         runtime=client(snapshot(),snapshot(),task())
         self.assertIn('"revision": 3',crew_context_tool(runtime).run())
         self.assertEqual(crew_guarded_tool(runtime,"T-1",preview).run(invoice_id="synthetic"),"synthetic")
+        self.assertEqual(verify("crewai", client(snapshot(),snapshot(),task()), "T-1"),(3,1))
