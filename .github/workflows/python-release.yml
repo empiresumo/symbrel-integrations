@@ -1,0 +1,63 @@
+name: Python integration release
+on:
+  push:
+    branches: ['main', 'integrations/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to PyPI (after scoped live provider and security verification)
+        type: boolean
+        default: false
+      live_review_complete:
+        description: Owner confirms live authorization, security and privacy verification
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Install distribution and exercise verifier without credentials
+        run: |
+          python -m venv "$RUNNER_TEMP/package-test"
+          "$RUNNER_TEMP/package-test/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/package-test/bin/symbrel-verify" --help
+          if "$RUNNER_TEMP/package-test/bin/symbrel-verify" runtime --task-id T-1; then
+            echo 'Unexpected anonymous success'; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && inputs.live_review_complete
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Require compatibility checks for this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/workflows/integration-compatibility.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq '.total_count' | grep -Eq '^[1-9][0-9]*$'
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
