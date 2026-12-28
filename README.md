@@ -3,6 +3,27 @@
 **Like GitHub for decisions.**
 Keep your Agents and Humans updated on all company decisions.
 
+Different AI agents. One source of truth. This package stops a LangGraph, CrewAI or plain Python action when its tracked task is no longer current with your company decisions.
+
+```bash
+pip install symbrel-integrations
+```
+
+```python
+from symbrel_integrations import Runtime, guard_tool
+
+runtime = Runtime.from_env()  # DHUB_PROJECT, DHUB_RUNTIME_ORIGIN, DHUB_AGENT_TOKEN
+
+def preview_invoice(invoice_id):
+    return "Preview only: " + invoice_id
+
+# "T-1" is a task this same connection registered
+safe_preview = guard_tool(runtime, "T-1", preview_invoice)
+print(safe_preview("INV-7"))  # raises instead of running if the task is not current
+```
+
+The check needs a Symbrel account and a **Read and open DRs** connection. See [Connections and the freshness gate](https://github.com/empiresumo/symbrel-integrations#connections-and-the-freshness-gate).
+
 Symbrel is the authoritative company decision repository. A Drepo is where the decisions live. A DR is a decision request: a proposed change, not an approval. Humans settle DRs; agents work from approved versions.
 
 | Integration | Setup |
@@ -28,6 +49,10 @@ Reading decisions needs only a **Read only** connection. The freshness gate (`fr
 Use one such connection per trusted runtime, scoped to a single project where possible. It can also propose changes (open DRs), so protect its token and keep it away from model-controlled code. Give agents that only need to read their own read-only connection.
 
 Register the task from the same connection, once, before running the gate: call the `register_task` tool on `https://symbrel.com/mcp/agent` (see [registering a task](https://github.com/empiresumo/symbrel-integrations/blob/main/examples/register-task.md)). A replacement or rotated connection does not inherit earlier tasks: register them again.
+
+## License
+
+[Apache-2.0](https://github.com/empiresumo/symbrel-integrations/blob/main/LICENSE). Copyright 2026 Symbrel. The license covers this code, not the Symbrel service or name.
 
 ## Verification
 CI runs the actual LangGraph and CrewAI frameworks, Claude Code package validation, registry schema validation, and anonymous production security checks. A successful framework smoke test uses synthetic context and does not establish a real user's authorization. To verify a dedicated, already-authorized runtime connection locally, install the matching extra and run `python examples/live_verify.py langgraph` or `python examples/live_verify.py crewai`. Use a private environment, never a public CI secret or shared log. The verifier emits only revision and count.
