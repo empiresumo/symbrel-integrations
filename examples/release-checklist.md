@@ -1,10 +1,12 @@
-# Python adapter distribution preview
+# Python adapter distribution
 
-The package name is `symbrel-integrations`. Until public PyPI release is verified, install from a trusted checkout:
+The package is [`symbrel-integrations` on PyPI](https://pypi.org/project/symbrel-integrations/):
 
 ```sh
-python -m pip install '.[langgraph]' # or '.[crewai]'
+python -m pip install 'symbrel-integrations[langgraph]' # or 'symbrel-integrations[crewai]'
 ```
+
+To verify unreleased changes, install from a trusted checkout instead: `python -m pip install '.[langgraph]'`.
 
 ## Live verification (private test environment)
 
@@ -16,6 +18,6 @@ python -m pip install '.[langgraph]' # or '.[crewai]'
 
 ## PyPI release
 
-Configure a pending trusted publisher in your own PyPI account (https://pypi.org/manage/account/publishing/): project `symbrel-integrations`, owner `empiresumo`, repository `symbrel-integrations`, workflow `python-release.yml`, environment `pypi`. Restrict the GitHub environment to protected `main` and require owner review. No PyPI API token is needed. A pending publisher does not reserve the project name.
+Version 0.1.0 was published this way. For a new project, configure a pending trusted publisher in your own PyPI account (https://pypi.org/manage/account/publishing/): project `symbrel-integrations`, owner `empiresumo`, repository `symbrel-integrations`, workflow `python-release.yml`, environment `pypi`. Restrict the GitHub environment to protected `main` and require owner review. No PyPI API token is needed. A pending publisher does not reserve the project name.
 
 Build-only CI produces the wheel and source distribution, checks metadata and verifies the installed command fails safely without credentials. After live review and exact-revision CI pass, manually run the Python integration release workflow on main with both publication and live-review inputs enabled. Verify the resulting PyPI project and fresh install independently before updating install instructions. Do not publish from an unverified branch; never include private core code or decision records.
