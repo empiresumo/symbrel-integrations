@@ -8,7 +8,7 @@ python -m pip install '.[langgraph]' # or '.[crewai]'
 
 ## Live verification (private test environment)
 
-1. In Symbrel, create a dedicated read-only provider connection with access only to a disposable test project. Register a current task for that project. Never use a shared token or publish it in CI, shell history, screenshots, logs or chat.
+1. In Symbrel, create two provider connections with access only to a disposable test project: one **Read only** (retrieval, isolation and write refusal) and one **Read and open DRs** (freshness gate). [Register a current task](register-task.md) from the second one; a read-only connection cannot register or see it. Never use a shared token or publish it in CI, shell history, screenshots, logs or chat.
 2. Set `DHUB_RUNTIME_ORIGIN` to `https://symbrel.com`, `DHUB_PROJECT` to the project slug and load `DHUB_AGENT_TOKEN` through your private environment or secret manager. Run `symbrel-verify langgraph --task-id T-123` or `symbrel-verify crewai --task-id T-123`, using the actual task ID. The verifier emits only a result, revision, object count and gate status. It does not settle decisions or execute an external action.
 3. Verify that an intentionally stale disposable task blocks the preview, and that a revoked test connection cannot read context. Using dedicated test projects, verify cross-project denial and recovery after reconnection. Never test another customer's workspace.
 4. Exercise Codex in a trusted disposable project: install from the repository marketplace, authorize the project and call the connection/context tools. Record the observed scope, revision and tool permissions without sharing decision values.

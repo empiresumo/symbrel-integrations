@@ -1,5 +1,5 @@
 # LangGraph
-Create a LangGraph connection in Symbrel and configure DHUB_PROJECT, DHUB_RUNTIME_ORIGIN and DHUB_AGENT_TOKEN in the private environment. Use a tracked task created through Symbrel for the gate.
+Create a LangGraph connection in Symbrel and configure DHUB_PROJECT, DHUB_RUNTIME_ORIGIN and DHUB_AGENT_TOKEN in the private environment. The gate needs a **Read and open DRs** connection and a tracked task that this same connection [registered](register-task.md). A read-only connection can run the context node, but the gate fails closed.
 ```python
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
