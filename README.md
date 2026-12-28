@@ -16,7 +16,7 @@ Symbrel is the authoritative company decision repository. A Drepo is where the d
 
 Use dedicated, project-scoped credentials. Never commit tokens, decision snapshots or customer material. These adapters do not approve decisions or certify compliance. A fresh task check is not policy evaluation, and it cannot protect tools that bypass the wrapper. Runtime adapters require the corresponding provider connection in your Symbrel deployment.
 
-Python 3.10+; core runtime has no third-party dependency. Test with `python -m unittest discover -s tests -v`. Install locally using `pip install .`. Provider marketplace listings are not certified. Run framework smoke tests with the matching dependencies installed before production.
+Python 3.10+; core runtime has no third-party dependency. Install from PyPI with `pip install symbrel-integrations`, or add a framework: `pip install "symbrel-integrations[langgraph]"` or `pip install "symbrel-integrations[crewai]"`. For development, test with `python -m unittest discover -s tests -v` and install a checkout with `pip install .`. Provider marketplace listings are not certified. Run framework smoke tests with the matching dependencies installed before production.
 
 ## Connections and the freshness gate
 
