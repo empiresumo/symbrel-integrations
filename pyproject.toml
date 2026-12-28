@@ -1,15 +1,28 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "symbrel-integrations"
-version = "0.1.0"
+version = "0.1.1"
 description = "Scoped company decision context and task freshness for agent workflows"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{name = "Symbrel"}]
-keywords = ["agents", "decision-governance", "langgraph", "crewai", "mcp"]
+keywords = ["agents", "ai-agents", "decision-governance", "human-in-the-loop", "guardrails", "langgraph", "crewai", "mcp", "model-context-protocol"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = []
 
 [tool.setuptools.packages.find]
@@ -23,6 +36,8 @@ crewai = ["crewai>=1,<2"]
 Homepage = "https://symbrel.com"
 Repository = "https://github.com/empiresumo/symbrel-integrations"
 Documentation = "https://github.com/empiresumo/symbrel-integrations#readme"
+Issues = "https://github.com/empiresumo/symbrel-integrations/issues"
+"MCP Registry" = "https://registry.modelcontextprotocol.io/v0.1/servers/com.symbrel%2Fdecisions/versions/latest"
 
 [project.scripts]
 symbrel-verify = "symbrel_integrations.verify:main"
