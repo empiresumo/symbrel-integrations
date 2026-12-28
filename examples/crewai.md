@@ -13,6 +13,6 @@ def preview_invoice(invoice_id: str) -> str:
 protected_tool = crew_guarded_tool(runtime, "T-1", preview_invoice)
 # Use a real tracked task ID and include these tools in the relevant CrewAI Agent.
 ```
-The task ID is trusted host configuration, not a model argument. No automatic decision submission or settlement. Use a separate credential per independently authorized agent; do not share context in an untrusted multi-tenant crew. Failures must stop the protected action; do not retry an effect automatically or add an unguarded duplicate tool.
+`crew_guarded_tool` needs a **Read and open DRs** connection and a task that this same connection [registered](register-task.md); `crew_context_tool` works with a read-only one. The task ID is trusted host configuration, not a model argument. No automatic decision submission or settlement. Use a separate credential per independently authorized agent; do not share context in an untrusted multi-tenant crew. Failures must stop the protected action; do not retry an effect automatically or add an unguarded duplicate tool.
 
 Run `python -m symbrel_integrations` to verify a live scoped read without displaying decision values.
